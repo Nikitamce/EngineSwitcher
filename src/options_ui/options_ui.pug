@@ -200,6 +200,46 @@ html
       br
       | Vertical + Left/Right = left / right edge of the screen.
 
+    h2 Context Menu (selection)
+    p(style="opacity:0.75; font-size: 13px; max-width: 52rem")
+      | Optional: when you select text on a page, show a context-menu entry to search that text with chosen engines.
+      | This is separate from one-click engine switching (same keyword on a SERP).
+      br
+      strong Desktop only.
+      |  Firefox for Android does not support the menus API — the option is ignored there.
+      br
+      | Disabled by default so the browser context menu stays clean unless you opt in.
+      | Turning the feature off removes all menu items via #[code menus.removeAll()].
+
+    +checkbox('contextMenu_enabled'): span Enable “Search selection with…” context menu
+
+    h6 Context menu engines
+    p(style="opacity:0.7; font-size: 13px")
+      | Choose which engines appear under the menu (independent from the list used for float / page-action switching).
+    #contextMenuEngineEditor.engineListEditor
+      .tableContainer
+        h6 Available
+        table.engineTable
+          thead
+            tr
+              th.name Name
+          tbody#ctxDisabledEngines
+      .actionButtonContainer
+        button.actBtn#ctxEnableEngine(type="button") #[.emoji ➕] Enable
+        button.actBtn#ctxDisableEngine(type="button") #[.emoji ❌] Disable
+        button.actBtn#ctxMoveTop(type="button") #[.emoji ⏫] Top
+        button.actBtn#ctxMoveUp(type="button") #[.emoji ⬆️] Up
+        button.actBtn#ctxMoveDown(type="button") #[.emoji ⬇️] Down
+        button.actBtn#ctxMoveBottom(type="button") #[.emoji ⏬] Bottom
+      .tableContainer
+        h6 In context menu
+        table.engineTable
+          thead
+            tr
+              th.orderNo #
+              th.name Name
+          tbody#ctxEnabledEngines
+
     h2 Extra
     h4 Ecosia
     +checkbox('extra_ecosiaEliminateNotifications'): span Remove annoying notifications (cookies, privacy policy, whatever useless shits...etc).
