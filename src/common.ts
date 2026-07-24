@@ -15,7 +15,9 @@ export type search_engine_t =
     'goo' |
     'yahoo-us' |
     'yahoo-jp' |
-    'enwiki'
+    'enwiki' |
+    'wikidata' |
+    'youtube'
 export type search_result_source_t =
     '__unknown__' |
     '__own__' |
@@ -115,6 +117,16 @@ export interface MyStorage {
         orientation: float_orientation_t,
         /** Side of the screen. For horizontal = bottom-left/right, for vertical = left/right edge. */
         position: float_position_t,
+    },
+    /**
+     * Optional selection context menu (desktop only).
+     * Firefox for Android does not support browser.menus — see background.ts guard.
+     * Disabled by default so the menu stays empty unless the user opts in.
+     */
+    contextMenu: {
+        enabled: boolean,
+        /** Engines listed under the parent menu item (order preserved). */
+        engines: search_engine_t[],
     },
     extra: {
         /** Remove annoying and useless shitty notifications on top of page in Ecosia. */
@@ -402,6 +414,38 @@ export const ALL_ENGINES: SearchEngine[] = [
             <p>According to its privacy policy, it claims it's a non-profit organization and don't sell personal info, <b>but still tracks you with tracking pixel and JavaScript.</p>`
         },
     },
+    {
+        id: 'wikidata',
+        name: '🧪 Wikidata',
+        hostname: 'wikidata.org',
+        queryKey: 'search',
+        queryUrl: 'https://www.wikidata.org/w/index.php?search={}&title=Special:Search&fulltext=1&ns0=1',
+        queryNeedContentScript: false,
+        iconUrl: browser.runtime.getURL('img/engines/wikidata.svg'),
+        privacyInfo: {
+            collectData: CollectData.Unknown,
+            jurisdiction: '🇺🇸 United States',
+            resultsSources: ['__own__'],
+            since: 2012,
+            summary: `(🧪 Experimental, opt-in) Structured knowledge base from Wikimedia. Not a general-purpose web search engine; disabled by default.`,
+        },
+    },
+    {
+        id: 'youtube',
+        name: '🧪 YouTube',
+        hostname: 'youtube.com',
+        queryKey: 'search_query',
+        queryUrl: 'https://www.youtube.com/results?search_query={}',
+        queryNeedContentScript: false,
+        iconUrl: browser.runtime.getURL('img/engines/youtube.svg'),
+        privacyInfo: {
+            collectData: CollectData.Yes,
+            jurisdiction: '🇺🇸 United States',
+            resultsSources: ['__own__'],
+            since: 2005,
+            summary: `(🧪 Experimental, opt-in) Video search only — not a general web search engine. Owned by Google; tracks users. Disabled by default.`,
+        },
+    },
 ]
 
 
@@ -478,6 +522,11 @@ class StorageManager {
                 orientation: 'horizontal',
                 position: 'left',
             },
+            contextMenu: {
+                // Off by default: keeps the browser menu clean; user can opt in.
+                enabled: false,
+                engines: [],
+            },
             extra: {
                 ecosiaEliminateNotifications: false,
             }
@@ -512,6 +561,17 @@ class StorageManager {
             if (!d.floatButton.position) {
                 // previous vertical was always on the right
                 d.floatButton.position = d.floatButton.orientation === 'vertical' ? 'right' : 'left'
+            }
+            if (!d.contextMenu) {
+                d.contextMenu = defaultValue.contextMenu
+            } else {
+                if (d.contextMenu.enabled === undefined) {
+                    d.contextMenu.enabled = false
+                }
+                if (!Array.isArray(d.contextMenu.engines)) {
+                    d.contextMenu.engines = []
+                }
+                d.contextMenu.engines = d.contextMenu.engines.filter(x => !DEPRECATED_SEARCH_ENGINES.includes(x))
             }
             d.enabledEngines = d.enabledEngines.filter(x => !DEPRECATED_SEARCH_ENGINES.includes(x))
             return Object.assign(defaultValue, d)

@@ -41,13 +41,16 @@
                 "*://search.yahoo.com/*",
                 "*://search.yahoo.co.jp/*",
                 "*://search.goo.ne.jp/*",
-                "*://en.wikipedia.org/*"
+                "*://en.wikipedia.org/*",
+                "*://*.wikidata.org/*",
+                "*://www.youtube.com/*",
+                "*://m.youtube.com/*"
             ],
             "js": ["dist/content.js"],
             "css": ["dist/content_tippy.css"]
         }
     ],
-    "permissions": [ "tabs", "storage" ],
+    "permissions": [ "tabs", "storage", "menus" ],
     "web_accessible_resources": [
         "img/engines/*.svg",
         "img/engines/*.png",
