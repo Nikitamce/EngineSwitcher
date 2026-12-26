@@ -12,7 +12,7 @@
  * remedy known factual inaccuracies. (Cited from MPL - 2.0, chapter 3.3)
  */
 
-import { ALL_ENGINES, fmtEngineTooltipHtml, getEngineById, SearchEngine, search_engine_t, storageManager, float_position_t } from "../common"
+import { ALL_ENGINES, fmtCollectDataAsPrivate, fmtEngineTooltipHtml, fmtResultSources, getEngineById, SearchEngine, search_engine_t, storageManager, float_position_t } from "../common"
 import tippy from 'tippy.js'
 import 'tippy.js/dist/tippy.css'
 
@@ -28,17 +28,49 @@ function getSelectValue(id: string): string {
 function setSelectValue(id: string, value: string) {
     getEl<HTMLSelectElement>(id).value = value
 }
+function getRadioValue(radioGroupName: string): string {
+    const radioList = document.querySelectorAll<HTMLInputElement>(`input[name="${radioGroupName}"]`)
+    for (const radio of radioList) {
+        if (radio.checked) {
+            return radio.value
+        }
+    }
+    return ''
+}
+function setRadioValue(radioGroupName: string, value: string) {
+    const radioList = document.querySelectorAll<HTMLInputElement>(`input[name="${radioGroupName}"]`)
+    for (const radio of radioList) {
+        if (radio.value === value) {
+            radio.checked = true
+            return
+        }
+    }
+}
 function getCheckboxValue(id: string): boolean {
     return getEl<HTMLInputElement>(id).checked
 }
 function setCheckboxValue(id: string, checked: boolean) {
     getEl<HTMLInputElement>(id).checked = checked
 }
+function getTextAreaValue(id: string): string {
+    return getEl<HTMLTextAreaElement>(id).value
+}
+function setTextAreaValue(id: string, value: string) {
+    getEl<HTMLTextAreaElement>(id).value = value
+}
+function setContentEditableValue(id: string, value: string) {
+    getEl<HTMLDivElement>(id).innerText =value
+}
 
 function q<T extends HTMLElement>(query: string): T {
     const el = document.querySelector(query)
     if (!el) { throw new TypeError(`[To Developer] The element id ${query} is not found`) }
     return el as T
+}
+function qs<T extends HTMLElement>(query: string): NodeListOf<T> {
+    const res = document.querySelectorAll(query)
+    if (!res) { throw new TypeError(`[To Developer] The element id ${query} is not found`) }
+    return res as NodeListOf<T>
 }
 
 function swap<T>(arr: T[], i: number, j: number): void {
@@ -73,7 +105,7 @@ class EngineListEditor {
         moveBottom: HTMLButtonElement
     }
     private allActBtns: HTMLButtonElement[]
-    public onchange: (newVal: search_engine_t[]) => any = () => undefined
+    public onchange: (newVal: search_engine_t[]) => any = (newVal: search_engine_t[]) => undefined
 
     constructor(ids: EngineListEditorIds) {
         this.disabledTbody = getEl(ids.disabledTbody)
@@ -91,11 +123,13 @@ class EngineListEditor {
         this.buildButtons()
     }
     public setModel(newArr: search_engine_t[]) {
+        console.log('setModel', newArr)
         this.enabledArr = newArr.slice()
         this.buildTable()
     }
     private selectEngine(id: search_engine_t) {
         this.selectedId = this.selectedId === id ? '' : id
+        console.log('click on tr:', id)
         this.rerender()
     }
     private rerender() {
@@ -162,12 +196,14 @@ class EngineListEditor {
         this.onchange(this.enabledArr.slice())
     }
     private actEnableEngine() {
+        console.log('[button] clicked on enableEngine')
         if (!this.selectedId) { return }
         this.enabledArr.push(this.selectedId)
         this.buildTable()
         this.emitChanges()
     }
     private actDisableEngine() {
+        console.log('[button] clicked on enableEngine')
         if (!this.selectedId) { return }
         const i = this.enabledArr.indexOf(this.selectedId)
         this.enabledArr.splice(i, 1)
@@ -211,6 +247,7 @@ class EngineListEditor {
         return this.disabledTbody.id
     }
     private buildTable() {
+        console.log('buildTable()')
         this.disabledTbody.innerHTML = ''
         this.enabledTbody.innerHTML = ''
         const tag = this.editorTag()
@@ -296,6 +333,15 @@ async function loadFromLocalStorage() {
     setCheckboxValue('extra_ecosiaEliminateNotifications', d.extra.ecosiaEliminateNotifications)
     oum.setModel(d.enabledEngines)
     ctxOum.setModel((d.contextMenu && d.contextMenu.engines) || [])
+}
+
+// NOTE: async function seems cannot be assign to <button onclick="...">... Donno why.
+async function resetToDefaults() {
+    console.log('click reset')
+    storageManager.setData(storageManager.getDefaultData())
+    const d = await storageManager.getData()
+    oum.setModel(d.enabledEngines)
+    await loadFromLocalStorage()
 }
 
 function resetToDefaults1() {

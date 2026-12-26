@@ -308,7 +308,7 @@ async function setupFloatBar(cfg: MyStorage) {
             max-width: 100vw;
         }
         #engineSwitcherBar .scrollArea {
-            max-width: calc(100vw - ${ACTION_BTN_SIZE * 2}px);
+            max-width: calc(100vw - ${ACTION_BTN_SIZE * 2}px); /* exclude the width of .closeBtn and .settingsBtn */
             overflow-x: auto;
             overflow-y: hidden;
             display: flex;
