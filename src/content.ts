@@ -1,5 +1,5 @@
 import tippy from "tippy.js";
-import { TypedMsg, isUrlSupported, getEngineObjOfUrl, search_engine_t, SearchEngine, parseUrlToGetQuery, storageManager, fmtEngineTooltipHtml, float_orientation_t, float_position_t, MyStorage } from "./common";
+import { TypedMsg, isUrlSupported, getEngineObjOfUrl, search_engine_t, SearchEngine, parseUrlToGetQuery, storageManager, fmtEngineTooltipHtml, MyStorage } from "./common";
 
 browser.runtime.onMessage.addListener((_ev: any) => {
     const ev = _ev as TypedMsg
@@ -82,6 +82,26 @@ function ecosiaRemoveStupidAnnoyingNotificationBanner() {
         childList: true,
         subtree: true,  // false (or omit) to observe only changes to the parent node
     })
+
+
+    /*
+    const deleteElement = makeDebounceFn(() => {
+        document.querySelectorAll('.main-header .banner').forEach(el => { el.remove() })
+        document.querySelectorAll('.js-notifications-banner').forEach(x => x.remove())
+    }, 50)
+    const mutObserver = new MutationObserver((arr, observer) => {
+        for (let mut of arr) {
+            if (mut.type === 'childList') {
+                deleteElement()
+            }
+        }
+    })
+
+    mutObserver.observe(document, {
+        childList: true,
+        subtree: true,  // false (or omit) to observe only changes to the parent node
+    })
+    */
 }
 
 function createEngineLinkElem(engine: SearchEngine, query: string): HTMLAnchorElement {
@@ -117,18 +137,33 @@ function removeFloatBar() {
     document.querySelectorAll('.engineSwitcherElem').forEach(x => x.remove() )
     const el = document.querySelector('#engineSwitcherBar')
     if (el) { el.remove() }
-    // Clean body padding that we may have added
-    document.body.style.paddingBottom = ''
-    document.body.style.paddingRight = ''
-    document.body.style.paddingLeft = ''
 }
+
+// function removeLinkElementTarget() {
+//     const barEl = document.querySelector('#engineSwitcherBar')
+//     if (!barEl) { return }
+//     const linkElArr = barEl.querySelectorAll('a')
+//     linkElArr.forEach((el) => el.setAttribute('target', '_self'))
+// }
+
+// /** In Yahoo OneSearch, all <a> will be added with a target="_blank" via unknown mechanism, so remove it with a mutation. */
+// function watchAndRemoveLinkElementTarget() {
+//     const mutObserver = new MutationObserver((arr, observer) => {
+//         removeLinkElementTarget()
+//     })
+//     mutObserver.observe(document, {
+//         childList: true,
+//         attributes: true,
+//         subtree: true,  // false (or omit) to observe only changes to the parent node
+//     })
+// }
+// watchAndRemoveLinkElementTarget()
 
 async function setupFloatBar(cfg: MyStorage) {
     removeFloatBar()
-    const orientation: float_orientation_t = cfg.floatButton.orientation || 'horizontal'
-    const position: float_position_t = cfg.floatButton.position || (orientation === 'vertical' ? 'right' : 'left')
-    const isVertical = orientation === 'vertical'
-    const isRight = position === 'right'
+    const position = cfg.floatButton.position
+    const isVertical = position === 'left-edge' || position === 'right-edge'
+    const isRight = position === 'right-edge' || position === 'bottom-right'
 
     const styleEl = document.createElement('style')
     styleEl.className = "engineSwitcherElem"
@@ -353,6 +388,7 @@ function setupFloatBarAfterBodyReady(cfg: MyStorage) {
     }, 1000)
     debounceSetupFloatBar.start()
     const mutObserver = new MutationObserver((arr, observer) => {
+        // console.log('MUT===>', arr.map(m => m.target.nodeName))
         const body = arr.find(mut =>
             mut.type === 'childList' &&
             mut.target.nodeType === Node.ELEMENT_NODE &&
@@ -362,12 +398,12 @@ function setupFloatBarAfterBodyReady(cfg: MyStorage) {
             setupFloatBar(cfg)
             debounceSetupFloatBar.cancel()
             mutObserver.disconnect()
-            return
+            return  // Remember to do this...
         }
     })
 
     mutObserver.observe(document, {
         childList: true,
-        subtree: true,
+        subtree: true,  // false (or omit) to observe only changes to the parent node
     })
 }

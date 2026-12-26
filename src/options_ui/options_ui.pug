@@ -140,13 +140,13 @@ html
         height: 1rem;
         margin-right: 0.5rem;
     }
-    .ui-row {
+    .uiRow {
       margin: 10px 0;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .ui-row label {
+    .uiRow label {
       min-width: 140px;
     }
   nav.navbar
@@ -183,22 +183,13 @@ html
     h2 User Interface
     +checkbox('floatButton_enabled'): span Use float buttons (Especially useful for mobile)
 
-    .ui-row
-      label(for="floatButton_orientation") Orientation:
-      select#floatButton_orientation
-        option(value="horizontal") Horizontal (bottom bar)
-        option(value="vertical") Vertical (side panel)
-
-    .ui-row
+    .uiRow
       label(for="floatButton_position") Position:
       select#floatButton_position
-        option(value="left") Left
-        option(value="right") Right
-
-    p(style="opacity:0.7; font-size: 13px; margin-top: 4px")
-      | Horizontal + Left/Right = bottom-left / bottom-right corner.
-      br
-      | Vertical + Left/Right = left / right edge of the screen.
+        option(value="bottom-left") Bottom left (horizontal)
+        option(value="bottom-right") Bottom right (horizontal)
+        option(value="left-edge") Left edge (vertical)
+        option(value="right-edge") Right edge (vertical)
 
     h2 Context Menu (selection)
     p(style="opacity:0.75; font-size: 13px; max-width: 52rem")

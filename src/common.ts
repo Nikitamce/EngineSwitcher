@@ -105,17 +105,28 @@ export interface CurrentState {
     nextEngine: SearchEngine,
 }
 
-export type float_orientation_t = 'horizontal' | 'vertical'
-export type float_position_t = 'left' | 'right'
+export type float_position_t = 'bottom-left' | 'bottom-right' | 'left-edge' | 'right-edge'
+
+function resolveFloatPosition(button: { position?: string, orientation?: string }): float_position_t {
+    switch (button.position) {
+        case 'bottom-left':
+        case 'bottom-right':
+        case 'left-edge':
+        case 'right-edge':
+            return button.position
+    }
+    // Older versions stored orientation and side separately.
+    if (button.orientation === 'vertical') {
+        return button.position === 'left' ? 'left-edge' : 'right-edge'
+    }
+    return button.position === 'right' ? 'bottom-right' : 'bottom-left'
+}
 
 export interface MyStorage {
     apiLevel: 1,
     enabledEngines: search_engine_t[],
     floatButton: {
         enabled: boolean,
-        /** Layout of the floating engine buttons. Default is horizontal (bottom bar). */
-        orientation: float_orientation_t,
-        /** Side of the screen. For horizontal = bottom-left/right, for vertical = left/right edge. */
         position: float_position_t,
     },
     /**
@@ -519,8 +530,7 @@ class StorageManager {
             enabledEngines: enabledEngines,
             floatButton: {
                 enabled: true,
-                orientation: 'horizontal',
-                position: 'left',
+                position: 'bottom-left',
             },
             contextMenu: {
                 // Off by default: keeps the browser menu clean; user can opt in.
@@ -555,13 +565,7 @@ class StorageManager {
                 return defaultValue
             }
             // Ensure new fields exist for older saved configs
-            if (!d.floatButton.orientation) {
-                d.floatButton.orientation = 'horizontal'
-            }
-            if (!d.floatButton.position) {
-                // previous vertical was always on the right
-                d.floatButton.position = d.floatButton.orientation === 'vertical' ? 'right' : 'left'
-            }
+            d.floatButton.position = resolveFloatPosition(d.floatButton)
             if (!d.contextMenu) {
                 d.contextMenu = defaultValue.contextMenu
             } else {
